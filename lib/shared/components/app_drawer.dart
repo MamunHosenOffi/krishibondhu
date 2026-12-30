@@ -34,7 +34,8 @@ class AppDrawer extends StatefulWidget {
 
 class _AppDrawerState extends State<AppDrawer> {
   static const String _currentAppVersion = '1.0.0';
-  static const String _githubRepoUrl = 'https://github.com/MamunHosenOffi';
+  static const String _githubRepoUrl =
+      'https://github.com/MamunHosenOffi/krishibondhu';
   static const String _portfolioUrl = 'https://mamun-portfolio-rho.vercel.app';
 
   bool _isSwitchingRole = false;
@@ -584,7 +585,7 @@ class _AppDrawerState extends State<AppDrawer> {
                 ),
               ),
 
-              // গ্রুপড ড্রয়ার মেনু
+              // গ্রুপড ড্রয়ার মেনু
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.symmetric(
