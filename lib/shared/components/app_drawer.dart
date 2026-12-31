@@ -33,7 +33,7 @@ class AppDrawer extends StatefulWidget {
 }
 
 class _AppDrawerState extends State<AppDrawer> {
-  static const String _currentAppVersion = '1.0.0';
+  static const String _currentAppVersion = '1.0.1';
   static const String _githubRepoUrl =
       'https://github.com/MamunHosenOffi/krishibondhu';
   static const String _portfolioUrl = 'https://mamun-portfolio-rho.vercel.app';
@@ -209,6 +209,16 @@ class _AppDrawerState extends State<AppDrawer> {
               label: Text(isBn ? 'পোর্টফোলিও দেখুন' : 'Visit Portfolio'),
               onPressed: () => _openUrl(_portfolioUrl, isBn),
             ),
+            const SizedBox(height: 12),
+            Text(
+              isBn ? 'দ্বিতীয় ডেভেলপার' : '2nd Developer',
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.primaryGreen,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(isBn ? 'তাসলিমা আক্তার নুপুর' : 'Taslima Akther Nupur'),
             const Divider(height: 20),
             Text(
               isBn

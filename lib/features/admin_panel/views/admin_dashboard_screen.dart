@@ -79,6 +79,347 @@ class AdminDashboardScreen extends StatelessWidget {
     return result == true;
   }
 
+  // জরুরি দুর্যোগ সতর্কতা (ঝুঁকির মাত্রা, জেলা ও উপজেলা আলাদা ড্রপডাউনসহ)
+  void _showDisasterAlertManagerSheet(BuildContext context, bool isBn) {
+    final titleCtrl = TextEditingController();
+    final instructionsCtrl = TextEditingController();
+
+    final allZillas = <String>[
+      isBn ? 'সকল জেলা' : 'All Districts',
+      ...BdLocations.zillas,
+    ];
+    String selectedZilla = allZillas.contains(user.zilla)
+        ? user.zilla
+        : allZillas.first;
+
+    List<String> buildUpazilaList(String zilla) {
+      if (zilla == 'সকল জেলা' || zilla == 'All Districts') {
+        return [isBn ? 'সকল উপজেলা' : 'All Upazilas'];
+      }
+      return [
+        isBn ? 'সকল উপজেলা' : 'All Upazilas',
+        ...BdLocations.getUpazilas(zilla),
+      ];
+    }
+
+    List<String> upazilas = buildUpazilaList(selectedZilla);
+    String selectedUpazila = upazilas.contains(user.upazila)
+        ? user.upazila
+        : upazilas.first;
+
+    final severityOptions = [
+      {'value': 'High', 'bn': 'উচ্চ ঝুঁকি (High)', 'en': 'High Risk'},
+      {'value': 'Medium', 'bn': 'মাঝারি ঝুঁকি (Medium)', 'en': 'Medium Risk'},
+      {'value': 'Low', 'bn': 'নিম্ন ঝুঁকি (Low)', 'en': 'Low Risk'},
+    ];
+    String selectedSeverity = 'High';
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (bCtx, setLocal) {
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 16,
+                bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 16,
+              ),
+              child: SizedBox(
+                height: MediaQuery.of(sheetContext).size.height * 0.85,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      isBn
+                          ? 'জরুরি দুর্যোগ সতর্কতা প্রকাশ'
+                          : 'Publish Disaster Alert',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.disasterPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: titleCtrl,
+                      decoration: InputDecoration(
+                        labelText: isBn
+                            ? 'সতর্কতার শিরোনাম (যেমন: আকস্মিক বন্যা)'
+                            : 'Alert Title (e.g., Flash Flood)',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedSeverity,
+                      decoration: InputDecoration(
+                        labelText: isBn ? 'ঝুঁকির মাত্রা' : 'Risk Severity',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        isDense: true,
+                      ),
+                      items: severityOptions
+                          .map(
+                            (opt) => DropdownMenuItem<String>(
+                              value: opt['value'],
+                              child: Text(isBn ? opt['bn']! : opt['en']!),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (val) {
+                        if (val != null) {
+                          setLocal(() => selectedSeverity = val);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: selectedZilla,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: isBn ? 'জেলা' : 'District (Zilla)',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              isDense: true,
+                            ),
+                            items: allZillas
+                                .map(
+                                  (z) => DropdownMenuItem(
+                                    value: z,
+                                    child: Text(
+                                      z,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (val) {
+                              if (val != null) {
+                                setLocal(() {
+                                  selectedZilla = val;
+                                  upazilas = buildUpazilaList(val);
+                                  selectedUpazila = upazilas.first;
+                                });
+                              }
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: upazilas.contains(selectedUpazila)
+                                ? selectedUpazila
+                                : upazilas.first,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: isBn ? 'উপজেলা' : 'Upazila',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              isDense: true,
+                            ),
+                            items: upazilas
+                                .map(
+                                  (u) => DropdownMenuItem(
+                                    value: u,
+                                    child: Text(
+                                      u,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (val) {
+                              if (val != null) {
+                                setLocal(() => selectedUpazila = val);
+                              }
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: instructionsCtrl,
+                      maxLines: 2,
+                      decoration: InputDecoration(
+                        labelText: isBn
+                            ? 'কৃষকদের জন্য জরুরি করণীয় নির্দেশনা'
+                            : 'Emergency Instructions for Farmers',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.disasterPrimary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      icon: const Icon(Icons.add_circle_outline),
+                      label: Text(
+                        isBn ? 'সতর্কতা প্রকাশ করুন' : 'Publish Alert',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      onPressed: () async {
+                        final titleVal = titleCtrl.text.trim();
+                        final detailsVal = instructionsCtrl.text.trim();
+                        if (titleVal.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                isBn
+                                    ? 'সতর্কতার শিরোনাম লিখুন!'
+                                    : 'Please enter an alert title!',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+
+                        final severityLabel = selectedSeverity == 'High'
+                            ? (isBn ? 'উচ্চ ঝুঁকি' : 'High Risk')
+                            : (selectedSeverity == 'Medium'
+                                  ? (isBn ? 'মাঝারি ঝুঁকি' : 'Medium Risk')
+                                  : (isBn ? 'নিম্ন ঝুঁকি' : 'Low Risk'));
+                        final areaLabel = '$selectedUpazila, $selectedZilla';
+                        final subtitleVal = '$severityLabel • $areaLabel';
+
+                        await FirebaseFirestore.instance
+                            .collection('disaster_alerts')
+                            .add({
+                              'title': titleVal,
+                              'severity': selectedSeverity,
+                              'zilla': selectedZilla,
+                              'upazila': selectedUpazila,
+                              'subtitle': subtitleVal,
+                              'details': detailsVal,
+                              'description': detailsVal,
+                              'updatedBy': user.name,
+                              'updatedByUid': user.uid,
+                              'createdAt': DateTime.now().toIso8601String(),
+                            });
+
+                        await _logAdminAction(
+                          action: 'ADD_DISASTER_ALERTS',
+                          details:
+                              '${user.name} published "$titleVal" ($subtitleVal)',
+                        );
+
+                        titleCtrl.clear();
+                        instructionsCtrl.clear();
+                      },
+                    ),
+                    const Divider(height: 20),
+                    Expanded(
+                      child: StreamBuilder<QuerySnap>(
+                        stream: FirebaseFirestore.instance
+                            .collection('disaster_alerts')
+                            .orderBy('createdAt', descending: true)
+                            .snapshots(),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
+                          }
+                          if (!snapshot.hasData ||
+                              snapshot.data!.docs.isEmpty) {
+                            return Center(
+                              child: Text(
+                                isBn
+                                    ? 'এখনো কোনো সতর্কতা নেই'
+                                    : 'No alerts yet',
+                              ),
+                            );
+                          }
+
+                          final docs = snapshot.data!.docs;
+                          return ListView.separated(
+                            itemCount: docs.length,
+                            separatorBuilder: (_, _) =>
+                                const Divider(height: 1),
+                            itemBuilder: (context, index) {
+                              final doc = docs[index];
+                              final data = doc.data();
+                              final titleText = (data['title'] ?? '')
+                                  .toString();
+                              return ListTile(
+                                title: Text(
+                                  titleText,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  '${data['subtitle'] ?? ''}\n${data['details'] ?? data['description'] ?? ''}\nলেখক/আপডেটকারী: ${data['updatedBy'] ?? 'Admin'}',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                                isThreeLine: true,
+                                trailing: IconButton(
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    color: Colors.red,
+                                  ),
+                                  onPressed: () async {
+                                    final ok = await _confirmDelete(
+                                      context,
+                                      isBn,
+                                      titleText,
+                                    );
+                                    if (!ok) return;
+                                    await FirebaseFirestore.instance
+                                        .collection('disaster_alerts')
+                                        .doc(doc.id)
+                                        .delete();
+
+                                    await _logAdminAction(
+                                      action: 'DELETE_DISASTER_ALERTS',
+                                      details:
+                                          '${user.name} deleted "$titleText"',
+                                    );
+                                  },
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    ).whenComplete(() {
+      titleCtrl.dispose();
+      instructionsCtrl.dispose();
+    });
+  }
+
   // কৃষি বিশেষজ্ঞ তালিকা (BdLocations ড্রপডাউনসহ যোগ, এডিট ও ডিলিট)
   void _showExpertManagerSheet(BuildContext context, bool isBn) {
     final collection = FirebaseFirestore.instance.collection(
@@ -1388,20 +1729,7 @@ class AdminDashboardScreen extends StatelessWidget {
         themeColor: AppColors.aiPrimary,
       );
     } else if (id == 'disaster') {
-      _showFeatureContentManager(
-        context: context,
-        isBn: isBn,
-        collectionName: 'disaster_alerts',
-        titleBn: 'জরুরি দুর্যোগ সতর্কতা প্রকাশ',
-        titleEn: 'Publish Disaster Alert',
-        field1LabelBn: 'সতর্কতার শিরোনাম (যেমন: আকস্মিক বন্যা)',
-        field1LabelEn: 'Alert Title',
-        field2LabelBn: 'ঝুঁকির মাত্রা ও এলাকা (উচ্চ/মাঝারি)',
-        field2LabelEn: 'Severity & Target Area',
-        field3LabelBn: 'কৃষকদের জন্য জরুরি করণীয় নির্দেশনা',
-        field3LabelEn: 'Emergency Instructions for Farmers',
-        themeColor: AppColors.disasterPrimary,
-      );
+      _showDisasterAlertManagerSheet(context, isBn);
     }
   }
 

@@ -31,6 +31,7 @@ class _CropGuide {
   final String usageGuideEn;
   final String irrigationTimingBn;
   final String irrigationTimingEn;
+  final bool isRice;
 
   const _CropGuide({
     required this.name,
@@ -46,6 +47,7 @@ class _CropGuide {
     required this.usageGuideEn,
     required this.irrigationTimingBn,
     required this.irrigationTimingEn,
+    this.isRice = false,
   });
 }
 
@@ -64,6 +66,7 @@ const _builtInGuides = [
       'brri dhan89',
     ],
     'name': 'বোরো ধান গ্রুপ-১ (ব্রি ধান-২৯/৫৮/৮৯/৯২)',
+    'isRice': true,
     'urea': 25.0,
     'tsp': 6.3,
     'mop': 16.0,
@@ -95,6 +98,7 @@ const _builtInGuides = [
       'boro',
     ],
     'name': 'বোরো ধান গ্রুপ-২ (ব্রি ধান-২৮/৫০/৬৩/৮১/৮৮)',
+    'isRice': true,
     'urea': 20.5,
     'tsp': 5.3,
     'mop': 13.0,
@@ -114,6 +118,7 @@ const _builtInGuides = [
   {
     'keywords': ['আমন', 'রোপা আমন', 'aman', 't. aman'],
     'name': 'রোপা আমন ধান (T. Aman Rice)',
+    'isRice': true,
     'urea': 13.0,
     'tsp': 5.0,
     'mop': 11.3,
@@ -131,6 +136,7 @@ const _builtInGuides = [
   {
     'keywords': ['আদা', 'ginger'],
     'name': 'আদা (Ginger)',
+    'isRice': false,
     'urea': 20.0,
     'tsp': 15.0,
     'mop': 16.0,
@@ -149,6 +155,7 @@ const _builtInGuides = [
   {
     'keywords': ['বরবটি', 'yardlong', 'bean'],
     'name': 'বরবটি (Yardlong Bean)',
+    'isRice': false,
     'urea': 5.4,
     'tsp': 7.3,
     'mop': 5.8,
@@ -166,6 +173,7 @@ const _builtInGuides = [
   {
     'keywords': ['ওট', 'oat'],
     'name': 'ওট / পশুখাদ্য (Oat)',
+    'isRice': false,
     'urea': 6.7,
     'tsp': 3.3,
     'mop': 1.7,
@@ -183,6 +191,7 @@ const _builtInGuides = [
   {
     'keywords': ['আলু', 'potato'],
     'name': 'আলু (Potato)',
+    'isRice': false,
     'urea': 35.0,
     'tsp': 22.0,
     'mop': 25.0,
@@ -201,6 +210,7 @@ const _builtInGuides = [
   {
     'keywords': ['টমেটো', 'সবজি', 'tomato', 'vegetable'],
     'name': 'টমেটো / সবজি (Vegetables)',
+    'isRice': false,
     'urea': 30.0,
     'tsp': 20.0,
     'mop': 18.0,
@@ -219,6 +229,7 @@ const _builtInGuides = [
   {
     'keywords': ['গম', 'wheat'],
     'name': 'গম (Wheat)',
+    'isRice': false,
     'urea': 30.0,
     'tsp': 15.0,
     'mop': 12.0,
@@ -235,6 +246,7 @@ const _builtInGuides = [
   {
     'keywords': ['ভুট্টা', 'maize', 'corn'],
     'name': 'ভুট্টা (Maize)',
+    'isRice': false,
     'urea': 40.0,
     'tsp': 20.0,
     'mop': 16.0,
@@ -251,6 +263,7 @@ const _builtInGuides = [
   {
     'keywords': ['পেঁয়াজ', 'পেয়াজ', 'onion'],
     'name': 'পেঁয়াজ (Onion)',
+    'isRice': false,
     'urea': 24.0,
     'tsp': 18.0,
     'mop': 15.0,
@@ -269,6 +282,7 @@ const _builtInGuides = [
   {
     'keywords': ['সরিষা', 'mustard'],
     'name': 'সরিষা (Mustard)',
+    'isRice': false,
     'urea': 28.0,
     'tsp': 16.0,
     'mop': 10.0,
@@ -287,6 +301,7 @@ const _builtInGuides = [
   {
     'keywords': ['পাট', 'jute'],
     'name': 'পাট (Jute)',
+    'isRice': false,
     'urea': 18.0,
     'tsp': 6.0,
     'mop': 8.0,
@@ -388,6 +403,18 @@ class _FertilizerIrrigationScreenState
   String _normalize(String text) =>
       text.toLowerCase().replaceAll(RegExp(r'[\s\-_/]+'), '');
 
+  String _soilLabel(bool isBn) {
+    if (_selectedSoil == 'sandy') return isBn ? 'বেলে মাটি' : 'Sandy Soil';
+    if (_selectedSoil == 'clay') return isBn ? 'এঁটেল মাটি' : 'Clay Soil';
+    return isBn ? 'দোআঁশ মাটি' : 'Loamy Soil';
+  }
+
+  String _seasonLabel(bool isBn) {
+    if (_selectedSeason == 'aman') return isBn ? 'আমন মৌসুম' : 'Aman Season';
+    if (_selectedSeason == 'rabi') return isBn ? 'রবি মৌসুম' : 'Rabi Season';
+    return isBn ? 'বোরো মৌসুম' : 'Boro Season';
+  }
+
   _CropGuide? _resolveCropGuide(String cropName, List<FertMap> catalogItems) {
     final target = _normalize(cropName);
     if (target.isEmpty) return null;
@@ -409,6 +436,7 @@ class _FertilizerIrrigationScreenState
               .toString();
           final irr = (item['irrigationTiming'] ?? item['subtitle'] ?? '')
               .toString();
+          final lowerTitle = title.toLowerCase();
           return _CropGuide(
             name: title,
             sourceLabelBn: 'অ্যাডমিন / কৃষি বিশেষজ্ঞ (লাইভ)',
@@ -432,6 +460,7 @@ class _FertilizerIrrigationScreenState
             irrigationTimingEn: irr.isNotEmpty
                 ? irr
                 : 'Irrigate moderately based on soil moisture.',
+            isRice: lowerTitle.contains('ধান') || lowerTitle.contains('rice'),
           );
         }
       }
@@ -456,6 +485,7 @@ class _FertilizerIrrigationScreenState
           usageGuideEn: g['usageEn'] as String,
           irrigationTimingBn: g['irrBn'] as String,
           irrigationTimingEn: g['irrEn'] as String,
+          isRice: (g['isRice'] as bool?) ?? false,
         );
       }
     }
@@ -463,32 +493,156 @@ class _FertilizerIrrigationScreenState
     return null;
   }
 
+  /// মাটির ধরন, মৌসুম ও জৈব সারের ওপর ভিত্তি করে ডাইনামিক সার হিসাব
   Map<String, double> _calculateDose(double decimalLand, _CropGuide guide) {
     final landFactor = decimalLand <= 0 ? 0.0 : decimalLand / 33.0;
     final organicFactor = _organicApplied ? 0.85 : 1.0;
 
+    // মাটির ধরন অনুযায়ী সমন্বয় (Soil adjustment factor)
+    double soilUreaFactor = 1.0;
+    double soilMopFactor = 1.0;
+    if (_selectedSoil == 'sandy') {
+      // বেলে মাটিতে পুষ্টি ধুয়ে যায়, তাই ইউরিয়া ও এমওপি কিছুটা বেশি ও বেশি কিস্তিতে
+      soilUreaFactor = 1.10;
+      soilMopFactor = 1.10;
+    } else if (_selectedSoil == 'clay') {
+      // এঁটেল মাটি সার ধরে রাখে, তাই ইউরিয়া কিছুটা কম লাগে
+      soilUreaFactor = 0.95;
+    }
+
+    // মৌসুম অনুযায়ী সমন্বয় (Season adjustment factor)
+    double seasonUreaFactor = 1.0;
+    double seasonTspFactor = 1.0;
+    double seasonMopFactor = 1.0;
+
+    if (guide.isRice) {
+      if (_selectedSeason == 'aman') {
+        // আমন মৌসুমে ধানে বোরোর তুলনায় ইউরিয়া ও এমওপি কম লাগে
+        seasonUreaFactor = 0.65;
+        seasonTspFactor = 0.90;
+        seasonMopFactor = 0.85;
+      } else if (_selectedSeason == 'rabi') {
+        // রবি/শুষ্ক মৌসুমের ধানে মাঝারি মাত্রা
+        seasonUreaFactor = 0.90;
+      }
+    } else {
+      if (_selectedSeason == 'aman') {
+        // বর্ষা/আমন মৌসুমে ইউরিয়া লিক হওয়ার সম্ভাবনা থাকায় হালকা সমন্বয়
+        seasonUreaFactor = 0.90;
+      } else if (_selectedSeason == 'rabi') {
+        // রবি মৌসুমে ফসলের বাড়ন্ত অবস্থায় সাধারণ/পূর্ণ মাত্রা
+        seasonUreaFactor = 1.0;
+      }
+    }
+
     return {
-      'urea': guide.ureaPer33 * landFactor * organicFactor,
-      'tsp': guide.tspPer33 * landFactor * organicFactor,
-      'mop': guide.mopPer33 * landFactor * organicFactor,
+      'urea':
+          guide.ureaPer33 *
+          landFactor *
+          organicFactor *
+          soilUreaFactor *
+          seasonUreaFactor,
+      'tsp': guide.tspPer33 * landFactor * organicFactor * seasonTspFactor,
+      'mop':
+          guide.mopPer33 *
+          landFactor *
+          organicFactor *
+          soilMopFactor *
+          seasonMopFactor,
       'gypsum': guide.gypsumPer33 * landFactor,
     };
+  }
+
+  /// মাটি ও মৌসুম অনুযায়ী ডাইনামিক সার ব্যবহারের নির্দেশনা
+  String _dynamicUsageGuide(_CropGuide guide, bool isBn) {
+    final base = isBn ? guide.usageGuideBn : guide.usageGuideEn;
+
+    String soilNote;
+    if (_selectedSoil == 'sandy') {
+      soilNote = isBn
+          ? '\n• বেলে মাটি নির্দেশনা: পুষ্টি দ্রুত নিচে চলে যায়। তাই ইউরিয়া ও এমওপি ৩ কিস্তির বদলে ৪ কিস্তিতে ভাগ করে দিন এবং জৈব সার বাড়ান।'
+          : '\n• Sandy soil note: Nutrients leach quickly. Split Urea & MoP into 4 doses instead of 3 and add extra organic matter.';
+    } else if (_selectedSoil == 'clay') {
+      soilNote = isBn
+          ? '\n• এঁটেল মাটি নির্দেশনা: মাটি সার ধরে রাখে। একসাথে অতিরিক্ত ইউরিয়া দেবেন না; ২–৩ কিস্তিতে পরিমিত মাত্রায় দিন।'
+          : '\n• Clay soil note: Retains nutrients well. Avoid excess Urea at once; apply moderately in 2–3 splits.';
+    } else {
+      soilNote = isBn
+          ? '\n• দোআঁশ মাটি নির্দেশনা: আদর্শ মাটি; স্বাভাবিক কিস্তিতে সার প্রয়োগ করুন।'
+          : '\n• Loamy soil note: Ideal soil; follow standard split application.';
+    }
+
+    String seasonNote = '';
+    if (guide.isRice) {
+      if (_selectedSeason == 'aman') {
+        seasonNote = isBn
+            ? '\n• আমন মৌসুম সমন্বয়: রোপা আমন ধানে বোরোর তুলনায় ইউরিয়া কম লাগে (প্রায় ৩৫% কম হিসাব করা হয়েছে)।'
+            : '\n• Aman season adjustment: T. Aman rice requires less Urea than Boro (~35% reduced).';
+      } else if (_selectedSeason == 'boro') {
+        seasonNote = isBn
+            ? '\n• বোরো মৌসুম সমন্বয়: রোপণের ১৫, ৩০ ও ৪৫–৫০ দিন পর ইউরিয়া উপরিপ্রয়োগ করুন।'
+            : '\n• Boro season adjustment: Top-dress Urea at 15, 30, and 45–50 days after transplanting.';
+      } else {
+        seasonNote = isBn
+            ? '\n• রবি মৌসুম সমন্বয়: মাটির আর্দ্রতা ও তাপমাত্রা দেখে ইউরিয়া উপরিপ্রয়োগ করুন।'
+            : '\n• Rabi season adjustment: Top-dress Urea based on soil moisture and temperature.';
+      }
+    }
+
+    return '$base$soilNote$seasonNote';
+  }
+
+  /// মাটি ও মৌসুম অনুযায়ী ডাইনামিক সেচ নির্দেশনা
+  String _dynamicIrrigationTiming(_CropGuide guide, bool isBn) {
+    final base = isBn ? guide.irrigationTimingBn : guide.irrigationTimingEn;
+
+    String soilIrr;
+    if (_selectedSoil == 'sandy') {
+      soilIrr = isBn
+          ? '\n• বেলে মাটি সেচ: পানি দ্রুত শুকিয়ে যায়; তাই অল্প অল্প করে ঘন ঘন (প্রতি ৫–৭ দিন পর) সেচ দিন।'
+          : '\n• Sandy soil irrigation: Drains fast; apply light irrigation more frequently (every 5–7 days).';
+    } else if (_selectedSoil == 'clay') {
+      soilIrr = isBn
+          ? '\n• এঁটেল মাটি সেচ: পানি দীর্ঘক্ষণ জমে থাকে; তাই অতিরিক্ত সেচ ও জলাবদ্ধতা এড়িয়ে প্রতি ১২–১৫ দিন পর সেচ দিন।'
+          : '\n• Clay soil irrigation: Holds water long; avoid waterlogging and irrigate every 12–15 days.';
+    } else {
+      soilIrr = isBn
+          ? '\n• দোআঁশ মাটি সেচ: মাটির রস দেখে প্রতি ৮–১০ দিন পর পরিমিত সেচ দিন।'
+          : '\n• Loamy soil irrigation: Irrigate moderately every 8–10 days based on soil moisture.';
+    }
+
+    String seasonIrr;
+    if (_selectedSeason == 'aman') {
+      seasonIrr = isBn
+          ? '\n• আমন মৌসুম: মূলত বৃষ্টিনির্ভর; টানা বৃষ্টি না হলে বা ফুল/শীষ আসার সময় সম্পূরক সেচ দিন।'
+          : '\n• Aman season: Mostly rain-fed; apply supplemental irrigation during dry spells or flowering.';
+    } else if (_selectedSeason == 'rabi') {
+      seasonIrr = isBn
+          ? '\n• রবি মৌসুম: শুষ্ক শীতকাল হওয়ায় নিয়মিত সেচ জরুরি, তবে কুয়াশা ও ঠান্ডায় জলাবদ্ধতা হতে দেবেন না।'
+          : '\n• Rabi season: Dry winter requires regular irrigation, but avoid waterlogging.';
+    } else {
+      seasonIrr = isBn
+          ? '\n• বোরো মৌসুম: শুষ্ক ও গরমে পানির চাহিদা বেশি থাকে; নিয়মিত পর্যায়ক্রমে ভেজা ও শুকনো (AWD) পদ্ধতি অনুসরণ করুন।'
+          : '\n• Boro season: Higher water demand; follow Alternate Wetting and Drying (AWD).';
+    }
+
+    return '$base$soilIrr$seasonIrr';
   }
 
   String _soilTip(bool isBn) {
     switch (_selectedSoil) {
       case 'sandy':
         return isBn
-            ? 'বেলে মাটি: পানি ও সার দ্রুত নিচে চলে যায়। ইউরিয়া ও এমওপি বেশি কিস্তিতে ভাগ করে দিন এবং জৈব সার বাড়ান।'
-            : 'Sandy soil: Nutrients leach fast. Split Urea & MoP into more doses and add extra organic matter.';
+            ? 'বেলে মাটি (${_seasonLabel(isBn)}): ইউরিয়া ও এমওপি +১০% সমন্বয় করা হয়েছে। পানি ও সার দ্রুত নিচে চলে যায়, তাই বেশি কিস্তিতে দিন।'
+            : 'Sandy soil (${_seasonLabel(isBn)}): Urea & MoP adjusted +10%. Split into more doses due to leaching.';
       case 'clay':
         return isBn
-            ? 'এঁটেল মাটি: পানি ও সার ধরে রাখে। অতিরিক্ত সেচ ও ইউরিয়া পরিহার করুন এবং জলাবদ্ধতা রোধ করুন।'
-            : 'Clay soil: Retains water & nutrients well. Avoid excess irrigation/Urea and prevent waterlogging.';
+            ? 'এঁটেল মাটি (${_seasonLabel(isBn)}): ইউরিয়া -৫% সমন্বয় করা হয়েছে। অতিরিক্ত সেচ ও জলাবদ্ধতা পরিহার করুন।'
+            : 'Clay soil (${_seasonLabel(isBn)}): Urea adjusted -5%. Avoid excess irrigation and waterlogging.';
       default:
         return isBn
-            ? 'দোআঁশ মাটি: অধিকাংশ ফসলের জন্য আদর্শ। সাধারণ মাত্রায় কিস্তিতে সার ও পরিমিত সেচ দিন।'
-            : 'Loamy soil: Ideal for most crops. Follow standard split dosing and balanced irrigation.';
+            ? 'দোআঁশ মাটি (${_seasonLabel(isBn)}): অধিকাংশ ফসলের জন্য আদর্শ। মৌসুম অনুযায়ী সাধারণ মাত্রায় কিস্তিতে সার ও পরিমিত সেচ দিন।'
+            : 'Loamy soil (${_seasonLabel(isBn)}): Ideal for most crops. Follow standard split dosing for the selected season.';
     }
   }
 
@@ -829,12 +983,8 @@ class _FertilizerIrrigationScreenState
     bool loading = true;
     bool initialized = false;
 
-    final soilLabel = _selectedSoil == 'sandy'
-        ? 'বেলে মাটি'
-        : (_selectedSoil == 'clay' ? 'এঁটেল মাটি' : 'দোআঁশ মাটি');
-    final seasonLabel = _selectedSeason == 'boro'
-        ? 'বোরো'
-        : (_selectedSeason == 'aman' ? 'আমন' : 'রবি');
+    final soilLabel = _soilLabel(isBn);
+    final seasonLabel = _seasonLabel(isBn);
 
     await showDialog<void>(
       context: context,
@@ -852,8 +1002,8 @@ class _FertilizerIrrigationScreenState
                 upazila: widget.user.upazila,
                 isBangla: isBn,
                 customQuestion: isBn
-                    ? 'মাটির ধরন: $soilLabel, জৈব সার দেওয়া হয়েছে: ${_organicApplied ? "হ্যাঁ" : "না"}। BARC/DAE গাইড অনুযায়ী সঠিক সার মাত্রা, ব্যবহারবিধি ও সেচের সময় দিন।'
-                    : 'Soil: $_selectedSoil, Organic applied: $_organicApplied. Give BARC/DAE aligned fertilizer doses, usage, and irrigation timing.',
+                    ? 'মাটির ধরন: $soilLabel, মৌসুম: $seasonLabel, জৈব সার দেওয়া হয়েছে: ${_organicApplied ? "হ্যাঁ" : "না"}। BARC/DAE গাইড অনুযায়ী সঠিক সার মাত্রা, ব্যবহারবিধি ও সেচের সময় দিন।'
+                    : 'Soil: $soilLabel, Season: $seasonLabel, Organic applied: $_organicApplied. Give BARC/DAE aligned fertilizer doses, usage, and irrigation timing.',
               );
               if (ctx.mounted) {
                 setLocal(() {
@@ -1239,8 +1389,8 @@ class _FertilizerIrrigationScreenState
                                       const SizedBox(height: 4),
                                       Text(
                                         isBn
-                                            ? 'প্রয়োজনীয় সার: ${guide.fertSummaryBn}'
-                                            : 'Required: ${guide.fertSummaryEn}',
+                                            ? 'প্রয়োজনীয় সার (${_soilLabel(isBn)} • ${_seasonLabel(isBn)}): ${guide.fertSummaryBn}'
+                                            : 'Required (${_soilLabel(isBn)} • ${_seasonLabel(isBn)}): ${guide.fertSummaryEn}',
                                         style: const TextStyle(fontSize: 12),
                                       ),
                                       const SizedBox(height: 8),
@@ -1390,14 +1540,16 @@ class _FertilizerIrrigationScreenState
                                       size: 18,
                                     ),
                                     const SizedBox(width: 6),
-                                    Text(
-                                      isBn
-                                          ? 'সারের ব্যবহার ও সেচ দেওয়ার সময়'
-                                          : 'Usage Guide & Irrigation Timing',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 14,
-                                        color: _primary,
+                                    Expanded(
+                                      child: Text(
+                                        isBn
+                                            ? 'সারের ব্যবহার ও সেচ দেওয়ার সময় (${_soilLabel(isBn)} • ${_seasonLabel(isBn)})'
+                                            : 'Usage & Irrigation (${_soilLabel(isBn)} • ${_seasonLabel(isBn)})',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13.5,
+                                          color: _primary,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -1414,9 +1566,7 @@ class _FertilizerIrrigationScreenState
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  isBn
-                                      ? guide.usageGuideBn
-                                      : guide.usageGuideEn,
+                                  _dynamicUsageGuide(guide, isBn),
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     color: Colors.grey.shade800,
@@ -1435,9 +1585,7 @@ class _FertilizerIrrigationScreenState
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  isBn
-                                      ? guide.irrigationTimingBn
-                                      : guide.irrigationTimingEn,
+                                  _dynamicIrrigationTiming(guide, isBn),
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     color: Colors.grey.shade800,
