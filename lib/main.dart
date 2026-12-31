@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'firebase_options.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/weather_service.dart';
 import 'core/theme/app_colors.dart';
@@ -31,25 +32,18 @@ import 'features/task_reminder/views/task_reminder_screen.dart';
 import 'features/weather/views/weather_screen.dart';
 import 'shared/components/app_drawer.dart';
 
-const FirebaseOptions _webFirebaseOptions = FirebaseOptions(
-  apiKey: 'AIzaSyCQj5f5-F4tDatiXxedjypHN9ATCiKcBUE',
-  authDomain: 'krishibondhu-58b1e.firebaseapp.com',
-  projectId: 'krishibondhu-58b1e',
-  storageBucket: 'krishibondhu-58b1e.firebasestorage.app',
-  messagingSenderId: '591632438146',
-  appId: '1:591632438146:web:8b6bf956ac2917bbb2b59b',
-  measurementId: 'G-2HK0GHPGW6',
-);
+bool get _isMobilePlatform =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS);
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   try {
     if (Firebase.apps.isEmpty) {
-      if (kIsWeb) {
-        await Firebase.initializeApp(options: _webFirebaseOptions);
-      } else {
-        await Firebase.initializeApp();
-      }
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
     }
   } catch (_) {}
 }
@@ -64,10 +58,13 @@ Future<void> main() async {
   }
 
   try {
-    if (kIsWeb) {
-      await Firebase.initializeApp(options: _webFirebaseOptions);
-    } else {
-      await Firebase.initializeApp();
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
+
+    if (_isMobilePlatform) {
       FirebaseMessaging.onBackgroundMessage(
         _firebaseMessagingBackgroundHandler,
       );
@@ -78,7 +75,7 @@ Future<void> main() async {
       cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
     );
 
-    if (!kIsWeb) {
+    if (_isMobilePlatform) {
       final initialMessage = await FirebaseMessaging.instance
           .getInitialMessage()
           .timeout(const Duration(seconds: 3), onTimeout: () => null);
