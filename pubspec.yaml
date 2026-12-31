@@ -45,7 +45,7 @@ flutter_launcher_icons:
   windows:
     generate: true
     image_path: "assets/images/app_logo.png"
-    icon_size: 48
+    icon_size: 256
   web:
     generate: true
     image_path: "assets/images/app_logo.png"
